@@ -191,9 +191,9 @@ public class RuleCompiler {
 
     private Predicate<RuleContext> compilePathCondition(PathNode node) {
         // A path as condition: truthy check on the resolved value
-        String path = node.path();
+        CompiledPath compiledPath = CompiledPath.compile(node.path());
         return ctx -> {
-            Object value = ctx.get(path);
+            Object value = compiledPath.resolve(ctx.data());
             if (value instanceof Boolean b) return b;
             return value != null;
         };
@@ -222,8 +222,8 @@ public class RuleCompiler {
         }
 
         if (node instanceof PathNode path) {
-            String pathStr = path.path();
-            return ctx -> ctx.get(pathStr);
+            CompiledPath compiledPath = CompiledPath.compile(path.path());
+            return ctx -> compiledPath.resolve(ctx.data());
         }
 
         if (node instanceof BinaryOpNode binary) {
@@ -284,6 +284,10 @@ public class RuleCompiler {
 
     private Function<RuleContext, Object> compileFunctionExpression(FunctionCallNode node) {
         String funcName = node.name();
+        // Resolve function reference at compile time
+        com.ruleweaver.core.function.RuleFunction func = functionRegistry.get(funcName)
+                .orElseThrow(() -> new IllegalArgumentException("Unknown function: " + funcName));
+
         // Pre-compile argument expressions
         List<Function<RuleContext, Object>> argExpressions = new ArrayList<>(node.arguments().size());
         for (ExpressionNode arg : node.arguments()) {
@@ -291,17 +295,11 @@ public class RuleCompiler {
         }
 
         return ctx -> {
-            Optional<com.ruleweaver.core.function.RuleFunction> maybeFunc = functionRegistry.get(funcName);
-            if (maybeFunc.isEmpty()) {
-                throw new IllegalArgumentException("Unknown function: " + funcName);
-            }
-
             List<Object> args = new ArrayList<>(argExpressions.size());
             for (Function<RuleContext, Object> argExpr : argExpressions) {
                 args.add(argExpr.apply(ctx));
             }
-
-            return maybeFunc.get().apply(args, ctx);
+            return func.apply(args, ctx);
         };
     }
 

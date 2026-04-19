@@ -128,9 +128,8 @@ public class RuleEngine {
                 // Check condition (if null, always apply)
                 if (rule.condition() == null || rule.condition().test(ctx)) {
                     Object value = rule.expression().apply(ctx);
-                    // Set value at target path
-                    String targetPath = rule.target().originalPath();
-                    ctx.set(targetPath, value);
+                    // Set value at target path using pre-compiled path
+                    rule.target().setValue(ctx.data(), value);
                 }
             }
             case ASSERT -> {
