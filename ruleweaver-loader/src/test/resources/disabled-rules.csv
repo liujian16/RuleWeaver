@@ -1,0 +1,2 @@
+RuleCode,RuleName,RuleType,Scope,Condition,Target,Expression,ErrorMessage,Priority,Enabled
+R7,Disabled Rule,SET,material,status IS EMPTY,status,"""OFF""",,1,false

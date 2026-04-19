@@ -1,0 +1,2 @@
+RuleCode,RuleName,RuleType,Scope,Condition,Target,Expression,ErrorMessage,Priority,Enabled
+R8,Minimal SET,SET,,,status,"""NEW""",,,
