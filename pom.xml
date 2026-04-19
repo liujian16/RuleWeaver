@@ -16,6 +16,7 @@
         <module>ruleweaver-core</module>
         <module>ruleweaver-loader</module>
         <module>ruleweaver-test</module>
+        <module>ruleweaver-benchmark</module>
     </modules>
 
     <properties>
